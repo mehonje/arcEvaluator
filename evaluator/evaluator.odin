@@ -1,0 +1,222 @@
+package evaluator
+
+import "../lexer"
+import "core:math"
+import "core:strings"
+
+evaluate :: proc(tokens: ^[dynamic]lexer.Token) -> (f64, Evaluator_Error) {
+	evaluation_stack: [dynamic]lexer.Token
+	defer delete(evaluation_stack)
+
+	for token in tokens {
+		if _, is_number := token.(lexer.Number); is_number {
+			append(&evaluation_stack, token)
+			continue
+		}
+
+		#partial switch val in token {
+		case lexer.Operator:
+			num, err := evaluate_operator(val, &evaluation_stack)
+			if err != nil {
+				return 0.0, err
+			}
+			append(&evaluation_stack, lexer.Number{num})
+		case lexer.Function:
+			num, err := evaluate_function(val, &evaluation_stack)
+			if err != nil {
+				return 0.0, err
+			}
+			append(&evaluation_stack, lexer.Number{num})
+		}
+	}
+
+	return evaluation_stack[0].(lexer.Number).val, nil
+}
+
+evaluate_operator :: proc(
+	operator: lexer.Operator,
+	evaluation_stack: ^[dynamic]lexer.Token,
+) -> (
+	f64,
+	Evaluator_Error,
+) {
+	switch operator {
+	case .ADD:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return left + right, nil
+	case .SUB:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return left - right, nil
+	case .MUL:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return left * right, nil
+	case .DIV:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return left / right, nil
+	case .POW:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return math.pow(left, right), nil
+	case .NEG:
+		if len(evaluation_stack) < 1 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 1}
+		}
+
+		num := pop(evaluation_stack).(lexer.Number).val
+		return -num, nil
+	}
+
+	unreachable()
+}
+
+evaluate_function :: proc(
+	function: lexer.Function,
+	evaluation_stack: ^[dynamic]lexer.Token,
+) -> (
+	f64,
+	Evaluator_Error,
+) {
+	length := len(evaluation_stack)
+
+	arity := get_token_arity(function)
+	if length < arity {
+		return 0.0, Not_Enough_Values{recieved = length, expected = arity}
+	}
+
+	arguments := make([dynamic]f64, arity)
+	defer delete(arguments)
+
+	for idx := 0; idx < arity; idx += 1 {
+		token := pop(evaluation_stack)
+		if _, is_number := token.(lexer.Number); !is_number {
+			return 0.0, Not_Number{}
+		}
+
+		arguments[idx] = token.(lexer.Number).val
+	}
+
+	switch function.name {
+	case "abs":
+		// abs/1
+		return math.abs(arguments[0]), nil
+	case "max":
+		// abs/2
+		return max(arguments[0], arguments[1]), nil
+	case "min":
+		// min/2
+		return min(arguments[0], arguments[1]), nil
+	case "floor":
+		// floor/1
+		return math.floor(arguments[0]), nil
+	case "ceiling":
+		// ceiling/1
+		return math.ceil(arguments[0]), nil
+	case "sin":
+		// ceiling/1
+		return math.sin(arguments[0]), nil
+	case "cos":
+		// cos/1
+		return math.cos(arguments[0]), nil
+	case "tan":
+		// tan/1
+		return math.tan(arguments[0]), nil
+	case "csc":
+		// csc/1
+		return 1 / math.sin(arguments[0]), nil
+	case "sec":
+		// sec/1
+		return 1 / math.cos(arguments[0]), nil
+	case "cot":
+		// cot/1
+		return 1 / math.tan(arguments[0]), nil
+	case "asin":
+		// ceiling/1
+		return math.asin(arguments[0]), nil
+	case "acos":
+		// cos/1
+		return math.acos(arguments[0]), nil
+	case "atan":
+		// tan/1
+		return math.atan(arguments[0]), nil
+	}
+
+	return 0.0, Unknown_Function{name = strings.clone(function.name)}
+}
+
+get_token_arity :: proc(token: lexer.Token) -> int {
+	#partial switch val in token {
+	case lexer.Operator:
+		switch val {
+		case .ADD:
+			return 2
+		case .SUB:
+			return 2
+		case .MUL:
+			return 2
+		case .DIV:
+			return 2
+		case .POW:
+			return 2
+		case .NEG:
+			return 1
+		}
+	case lexer.Function:
+		switch val.name {
+		case "abs":
+			return 1
+		case "max":
+			return 2
+		case "min":
+			return 2
+		case "floor":
+			return 1
+		case "ceiling":
+			return 1
+		case "sin":
+			return 1
+		case "cos":
+			return 1
+		case "tan":
+			return 1
+		case "csc":
+			return 1
+		case "sec":
+			return 1
+		case "cot":
+			return 1
+		case "asin":
+			return 1
+		case "acos":
+			return 1
+		case "atan":
+			return 1
+
+		}
+	}
+
+	return 0
+}
