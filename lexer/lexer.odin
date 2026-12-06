@@ -103,7 +103,6 @@ get_next_token :: proc(lexer: ^Lexer, previous_token: Token) -> (Token, LexerErr
 		if previous_token == nil || is_operator || is_left_parenthese || is_comma {
 			return Operator.NEG, nil
 		} else {
-			advance(lexer)
 			return Operator.SUB, nil
 		}
 	} else if lexer.char == '*' {
