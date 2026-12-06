@@ -1,0 +1,127 @@
+package shunting_yard
+
+import "../lexer"
+
+Associativity :: enum {
+	LEFT,
+	RIGHT,
+}
+
+Operator_Info :: struct {
+	precedence:    int,
+	associativity: Associativity,
+}
+
+shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Error) {
+	output_queue: [dynamic]lexer.Token
+	operator_stack: [dynamic]lexer.Token
+
+	for token in tokens {
+		#partial switch val in token {
+		case lexer.Number:
+			append(&output_queue, token)
+		case lexer.Variable:
+			append(&output_queue, token)
+		case lexer.Function:
+			append(&operator_stack, token)
+		case lexer.Operator:
+			if val != .NEG {
+				token_info := get_operator_info(token)
+
+				for len(operator_stack) > 0 {
+					top_operator := operator_stack[len(operator_stack) - 1]
+					if _, is_left_parenthese := top_operator.(lexer.Left_Parenthesis);
+					   is_left_parenthese {
+						break
+					}
+
+					top_info := get_operator_info(top_operator)
+
+					if top_info.precedence > token_info.precedence ||
+					   (top_info.precedence == token_info.precedence &&
+							   token_info.associativity == .LEFT) {
+						append(&output_queue, pop(&operator_stack))
+					} else {
+						break
+					}
+				}
+			}
+			append(&operator_stack, token)
+		case lexer.Comma:
+			for len(operator_stack) > 0 {
+				top_operator := operator_stack[len(operator_stack) - 1]
+				if _, is_left_parenthese := top_operator.(lexer.Left_Parenthesis);
+				   is_left_parenthese {
+					break
+				}
+
+
+				append(&output_queue, pop(&operator_stack))
+			}
+
+			if len(operator_stack) == 0 {
+				return {}, Mismatched_Parenthesis{}
+			}
+		case lexer.Left_Parenthesis:
+			append(&operator_stack, token)
+		case lexer.Right_Parenthesis:
+			for len(operator_stack) > 0 {
+				top_operator := operator_stack[len(operator_stack) - 1]
+				if _, is_left_parenthese := top_operator.(lexer.Left_Parenthesis);
+				   is_left_parenthese {
+					break
+				}
+
+
+				append(&output_queue, pop(&operator_stack))
+			}
+
+			if len(operator_stack) == 0 {
+				return {}, Mismatched_Parenthesis{}
+			}
+
+
+			pop(&operator_stack)
+
+			if len(operator_stack) > 0 {
+				top_operator := operator_stack[len(operator_stack) - 1]
+				if _, is_function := top_operator.(lexer.Function); is_function {
+					append(&output_queue, pop(&operator_stack))
+				}
+			}
+		}
+	}
+
+	for len(operator_stack) > 0 {
+		operator := pop(&operator_stack)
+		if _, is_left_parenthese := operator.(lexer.Left_Parenthesis); is_left_parenthese {
+			return {}, Mismatched_Parenthesis{}
+		}
+
+		append(&output_queue, operator)
+	}
+
+	return output_queue, nil
+}
+
+get_operator_info :: proc(token: lexer.Token) -> Operator_Info {
+	#partial switch val in token {
+	case lexer.Operator:
+		switch val {
+		case .ADD:
+			return {1, .LEFT}
+		case .SUB:
+			return {1, .LEFT}
+		case .MUL:
+			return {2, .LEFT}
+		case .DIV:
+			return {2, .LEFT}
+		case .NEG:
+			return {3, .RIGHT}
+		case .POW:
+			return {4, .RIGHT}
+		}
+	}
+
+	return {0, .LEFT}
+}
