@@ -177,6 +177,13 @@ evaluate_function :: proc(
 	case "atan":
 		// tan/1
 		return math.atan(arguments[0]), nil
+	case "sqrt":
+		// sqrt/1
+		return math.sqrt(arguments[0]), nil
+	case "root":
+		// root/2
+		return math.pow(arguments[0], 1.0 / arguments[1]), nil
+
 	}
 
 	return 0.0, Unknown_Function{name = strings.clone(function.name)}
@@ -229,7 +236,10 @@ get_token_arity :: proc(token: lexer.Token) -> int {
 			return 1
 		case "atan":
 			return 1
-
+		case "sqrt":
+			return 1
+		case "root":
+			return 2
 		}
 	}
 
