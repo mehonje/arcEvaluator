@@ -4,13 +4,28 @@ import "../lexer"
 import "core:math"
 import "core:strings"
 
-evaluate :: proc(tokens: ^[dynamic]lexer.Token) -> (f64, Evaluator_Error) {
+evaluate :: proc(
+	tokens: ^[dynamic]lexer.Token,
+	variables: ^map[string]f64,
+) -> (
+	f64,
+	Evaluator_Error,
+) {
 	evaluation_stack: [dynamic]lexer.Token
 	defer delete(evaluation_stack)
 
 	for token in tokens {
 		if _, is_number := token.(lexer.Number); is_number {
 			append(&evaluation_stack, token)
+			continue
+		}
+
+		if variable, is_variable := token.(lexer.Variable); is_variable {
+			variable_val, variable_exists := variables[variable.name]
+			if !variable_exists {
+				return {}, Unknown_Variable{name = variable.name}
+			}
+			append(&evaluation_stack, lexer.Number{val = variable_val})
 			continue
 		}
 
