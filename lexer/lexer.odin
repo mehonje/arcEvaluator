@@ -172,3 +172,16 @@ advance :: proc(lexer: ^Lexer) -> rune {
 
 	return char
 }
+
+destroy_tokens :: proc(tokens: [dynamic]Token) {
+	for token in tokens {
+		#partial switch val in token {
+		case Function:
+			delete(val.name)
+		case Variable:
+			delete(val.name)
+		}
+	}
+
+	delete(tokens)
+}

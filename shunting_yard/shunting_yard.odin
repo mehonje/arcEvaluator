@@ -1,6 +1,7 @@
 package shunting_yard
 
 import "../lexer"
+import "core:strings"
 
 Associativity :: enum {
 	LEFT,
@@ -21,9 +22,11 @@ shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Err
 		case lexer.Number:
 			append(&output_queue, token)
 		case lexer.Variable:
-			append(&output_queue, token)
+			name := strings.clone(val.name)
+			append(&output_queue, lexer.Variable{name = name})
 		case lexer.Function:
-			append(&operator_stack, token)
+			name := strings.clone(val.name)
+			append(&operator_stack, lexer.Function{name = name})
 		case lexer.Operator:
 			if val != .NEG {
 				token_info := get_operator_info(token)
@@ -124,4 +127,17 @@ get_operator_info :: proc(token: lexer.Token) -> Operator_Info {
 	}
 
 	return {0, .LEFT}
+}
+
+destroy_tokens :: proc(tokens: [dynamic]lexer.Token) {
+	for token in tokens {
+		#partial switch val in token {
+		case lexer.Function:
+			delete(val.name)
+		case lexer.Variable:
+			delete(val.name)
+		}
+	}
+
+	delete(tokens)
 }
