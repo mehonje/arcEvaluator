@@ -5,6 +5,7 @@ Evaluator_Error :: union {
 	Not_Number,
 	Unknown_Function,
 	Unknown_Variable,
+	Function_Domain_Error,
 }
 
 
@@ -21,4 +22,8 @@ Unknown_Function :: struct {
 
 Unknown_Variable :: struct {
 	name: string,
+}
+
+Function_Domain_Error :: struct {
+	recieved: f64,
 }

@@ -179,9 +179,15 @@ evaluate_function :: proc(
 		return math.atan(arguments[0]), nil
 	case "sqrt":
 		// sqrt/1
+		if arguments[0] < 0 {
+			return 0.0, Function_Domain_Error{recieved = arguments[0]}
+		}
 		return math.sqrt(arguments[0]), nil
 	case "root":
 		// root/2
+		if arguments[0] < 0 {
+			return 0.0, Function_Domain_Error{recieved = arguments[0]}
+		}
 		return math.pow(arguments[0], 1.0 / arguments[1]), nil
 
 	}
