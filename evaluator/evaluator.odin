@@ -139,7 +139,7 @@ evaluate_function :: proc(
 		// abs/1
 		return math.abs(arguments[0]), nil
 	case "max":
-		// abs/2
+		// max/2
 		return max(arguments[0], arguments[1]), nil
 	case "min":
 		// min/2
@@ -151,7 +151,7 @@ evaluate_function :: proc(
 		// ceiling/1
 		return math.ceil(arguments[0]), nil
 	case "sin":
-		// ceiling/1
+		// sin/1
 		return math.sin(arguments[0]), nil
 	case "cos":
 		// cos/1
@@ -169,13 +169,13 @@ evaluate_function :: proc(
 		// cot/1
 		return 1 / math.tan(arguments[0]), nil
 	case "asin":
-		// ceiling/1
+		// asin/1
 		return math.asin(arguments[0]), nil
 	case "acos":
-		// cos/1
+		// acos/1
 		return math.acos(arguments[0]), nil
 	case "atan":
-		// tan/1
+		// atan/1
 		return math.atan(arguments[0]), nil
 	case "sqrt":
 		// sqrt/1
