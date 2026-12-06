@@ -125,7 +125,7 @@ evaluate_function :: proc(
 	arguments := make([dynamic]f64, arity)
 	defer delete(arguments)
 
-	for idx := 0; idx < arity; idx += 1 {
+	for idx := arity - 1; idx >= 0; idx -= 1 {
 		token := pop(evaluation_stack)
 		if _, is_number := token.(lexer.Number); !is_number {
 			return 0.0, Not_Number{}
