@@ -64,6 +64,7 @@ shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Err
 			}
 
 			if len(operator_stack) == 0 {
+				delete(output_queue)
 				return {}, Mismatched_Parenthesis{}
 			}
 		case lexer.Left_Parenthesis:
@@ -81,6 +82,7 @@ shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Err
 			}
 
 			if len(operator_stack) == 0 {
+				delete(output_queue)
 				return {}, Mismatched_Parenthesis{}
 			}
 
@@ -99,6 +101,7 @@ shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Err
 	for len(operator_stack) > 0 {
 		operator := pop(&operator_stack)
 		if _, is_left_parenthese := operator.(lexer.Left_Parenthesis); is_left_parenthese {
+			delete(output_queue)
 			return {}, Mismatched_Parenthesis{}
 		}
 
