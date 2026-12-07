@@ -16,6 +16,7 @@ Operator_Info :: struct {
 shunt :: proc(tokens: ^[dynamic]lexer.Token) -> ([dynamic]lexer.Token, Shunt_Error) {
 	output_queue: [dynamic]lexer.Token
 	operator_stack: [dynamic]lexer.Token
+	defer delete(operator_stack)
 
 	for token in tokens {
 		#partial switch val in token {
