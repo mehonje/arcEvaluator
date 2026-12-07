@@ -32,6 +32,7 @@ lex :: proc(expression_string: string) -> ([dynamic]Token, LexerError) {
 	lex_loop: for {
 		token, err := get_next_token(&lexer, previous_token)
 		if err != nil {
+			destroy_tokens(tokens)
 			return {}, err
 		}
 
