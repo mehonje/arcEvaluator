@@ -87,6 +87,11 @@ evaluate_operator :: proc(
 
 		right := pop(evaluation_stack).(lexer.Number).val
 		left := pop(evaluation_stack).(lexer.Number).val
+
+		if right == 0.0 {
+			return 0, Function_Domain_Error{0.0}
+		}
+
 		return left / right, nil
 	case .POW:
 		if len(evaluation_stack) < 2 {
