@@ -1,13 +1,15 @@
 package evaluator
 
+import "../lexer"
+
 Evaluator_Error :: union {
 	Not_Enough_Values,
 	Not_Number,
 	Unknown_Function,
 	Unknown_Variable,
 	Function_Domain_Error,
+	Operator_Domain_Error,
 }
-
 
 Not_Enough_Values :: struct {
 	expected: int,
@@ -25,5 +27,11 @@ Unknown_Variable :: struct {
 }
 
 Function_Domain_Error :: struct {
+	name:     string,
+	recieved: f64,
+}
+
+Operator_Domain_Error :: struct {
+	operator: lexer.Operator,
 	recieved: f64,
 }

@@ -1,17 +1,20 @@
 package evaluator
 
 import "../lexer"
+import "base:runtime"
 import "core:math"
 import "core:strings"
 
 evaluate :: proc(
 	tokens: ^[dynamic]lexer.Token,
 	variables: ^map[string]f64,
+	allocator: runtime.Allocator,
+	degree: bool,
 ) -> (
 	f64,
 	Evaluator_Error,
 ) {
-	evaluation_stack: [dynamic]lexer.Token
+	evaluation_stack := make([dynamic]lexer.Token, allocator = allocator)
 	defer delete(evaluation_stack)
 
 	for token in tokens {
@@ -37,7 +40,7 @@ evaluate :: proc(
 			}
 			append(&evaluation_stack, lexer.Number{num})
 		case lexer.Function:
-			num, err := evaluate_function(val, &evaluation_stack)
+			num, err := evaluate_function(val, &evaluation_stack, allocator, degree)
 			if err != nil {
 				return 0.0, err
 			}
@@ -89,7 +92,7 @@ evaluate_operator :: proc(
 		left := pop(evaluation_stack).(lexer.Number).val
 
 		if right == 0.0 {
-			return 0, Function_Domain_Error{0.0}
+			return 0, Operator_Domain_Error{operator, 0.0}
 		}
 
 		return left / right, nil
@@ -116,6 +119,8 @@ evaluate_operator :: proc(
 evaluate_function :: proc(
 	function: lexer.Function,
 	evaluation_stack: ^[dynamic]lexer.Token,
+	allocator: runtime.Allocator,
+	degree: bool,
 ) -> (
 	f64,
 	Evaluator_Error,
@@ -127,7 +132,7 @@ evaluate_function :: proc(
 		return 0.0, Not_Enough_Values{recieved = length, expected = arity}
 	}
 
-	arguments := make([dynamic]f64, arity)
+	arguments := make([dynamic]f64, arity, allocator)
 	defer delete(arguments)
 
 	for idx := arity - 1; idx >= 0; idx -= 1 {
@@ -157,47 +162,86 @@ evaluate_function :: proc(
 		return math.ceil(arguments[0]), nil
 	case "sin":
 		// sin/1
-		return math.sin(arguments[0]), nil
+		if degree {
+			return math.sin(math.to_radians(arguments[0])), nil
+		} else {
+			return math.sin(arguments[0]), nil
+		}
 	case "cos":
 		// cos/1
-		return math.cos(arguments[0]), nil
+		if degree {
+			return math.cos(math.to_radians(arguments[0])), nil
+		} else {
+			return math.cos(arguments[0]), nil
+		}
 	case "tan":
 		// tan/1
-		return math.tan(arguments[0]), nil
+		if degree {
+			return math.tan(math.to_radians(arguments[0])), nil
+		} else {
+			return math.tan(arguments[0]), nil
+		}
 	case "csc":
 		// csc/1
-		return 1 / math.sin(arguments[0]), nil
+		if degree {
+			return 1 / math.sin(math.to_radians(arguments[0])), nil
+		} else {
+			return 1 / math.sin(arguments[0]), nil
+		}
 	case "sec":
 		// sec/1
-		return 1 / math.cos(arguments[0]), nil
+		if degree {
+			return 1 / math.cos(math.to_radians(arguments[0])), nil
+		} else {
+			return 1 / math.cos(arguments[0]), nil
+		}
 	case "cot":
 		// cot/1
-		return 1 / math.tan(arguments[0]), nil
+		if degree {
+			return 1 / math.tan(math.to_radians(arguments[0])), nil
+		} else {
+			return 1 / math.tan(arguments[0]), nil
+		}
 	case "asin":
 		// asin/1
-		return math.asin(arguments[0]), nil
+		if degree {
+			return math.asin(math.to_radians(arguments[0])), nil
+		} else {
+			return math.asin(arguments[0]), nil
+		}
 	case "acos":
 		// acos/1
-		return math.acos(arguments[0]), nil
+		if degree {
+			return math.acos(math.to_radians(arguments[0])), nil
+		} else {
+			return math.acos(arguments[0]), nil
+		}
 	case "atan":
 		// atan/1
-		return math.atan(arguments[0]), nil
+		if degree {
+			return math.atan(math.to_radians(arguments[0])), nil
+		} else {
+			return math.atan(arguments[0]), nil
+		}
 	case "sqrt":
 		// sqrt/1
 		if arguments[0] < 0 {
-			return 0.0, Function_Domain_Error{recieved = arguments[0]}
+			name := strings.clone(function.name, allocator)
+			return 0.0, Function_Domain_Error{name = name, recieved = arguments[0]}
 		}
 		return math.sqrt(arguments[0]), nil
 	case "root":
 		// root/2
 		if arguments[0] < 0 {
-			return 0.0, Function_Domain_Error{recieved = arguments[0]}
+			name := strings.clone(function.name, allocator)
+			return 0.0, Function_Domain_Error{name = name, recieved = arguments[0]}
 		}
 		return math.pow(arguments[0], 1.0 / arguments[1]), nil
 
 	}
 
-	return 0.0, Unknown_Function{name = strings.clone(function.name)}
+	name := strings.clone(function.name, allocator)
+	return 0.0, Unknown_Function{name = name}
 }
 
 get_token_arity :: proc(token: lexer.Token) -> int {
