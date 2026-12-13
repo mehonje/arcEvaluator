@@ -46,6 +46,65 @@ lex :: proc(expression_string: string) -> ([dynamic]Token, LexerError) {
 		previous_token = token
 	}
 
+	idx := 0
+	for idx < len(tokens) - 1 {
+		token := tokens[idx]
+		next_token := tokens[idx + 1]
+
+		_, is_number := token.(Number)
+		_, is_variable := token.(Variable)
+		_, is_function := token.(Function)
+		_, is_left_parenthesis := token.(Left_Parenthesis)
+		_, is_right_parenthesis := token.(Right_Parenthesis)
+
+		_, next_is_number := next_token.(Number)
+		_, next_is_variable := next_token.(Variable)
+		_, next_is_function := next_token.(Function)
+		_, next_is_left_parenthesis := next_token.(Left_Parenthesis)
+
+		insert := false
+
+		if is_number && next_is_variable {
+			insert = true
+		}
+		if is_number && next_is_function {
+			insert = true
+		}
+		if is_number && next_is_left_parenthesis {
+			insert = true
+		}
+		if is_variable && next_is_number {
+			insert = true
+		}
+		if is_variable && next_is_function {
+			insert = true
+		}
+		if is_variable && next_is_left_parenthesis {
+			insert = true
+		}
+		if is_number && next_is_variable {
+			insert = true
+		}
+		if is_right_parenthesis && next_is_number {
+			insert = true
+		}
+		if is_right_parenthesis && next_is_variable {
+			insert = true
+		}
+		if is_right_parenthesis && next_is_function {
+			insert = true
+		}
+		if is_right_parenthesis && next_is_left_parenthesis {
+			insert = true
+		}
+
+		if insert {
+			idx += 1
+			inject_at(&tokens, idx, Operator.MUL)
+		}
+		idx += 1
+	}
+
 	return tokens, nil
 }
 
