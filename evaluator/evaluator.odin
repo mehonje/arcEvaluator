@@ -9,7 +9,7 @@ evaluate :: proc(
 	tokens: ^[dynamic]lexer.Token,
 	variables: ^map[string]f64,
 	allocator: runtime.Allocator,
-	degree: bool,
+	degree := false,
 ) -> (
 	f64,
 	Evaluator_Error,
