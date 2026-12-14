@@ -96,6 +96,14 @@ evaluate_operator :: proc(
 		}
 
 		return left / right, nil
+	case .IMP_MUL:
+		if len(evaluation_stack) < 2 {
+			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
+		}
+
+		right := pop(evaluation_stack).(lexer.Number).val
+		left := pop(evaluation_stack).(lexer.Number).val
+		return left * right, nil
 	case .POW:
 		if len(evaluation_stack) < 2 {
 			return 0, Not_Enough_Values{recieved = len(evaluation_stack), expected = 2}
@@ -255,6 +263,8 @@ get_token_arity :: proc(token: lexer.Token) -> int {
 		case .MUL:
 			return 2
 		case .DIV:
+			return 2
+		case .IMP_MUL:
 			return 2
 		case .POW:
 			return 2

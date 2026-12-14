@@ -24,6 +24,7 @@ Operator :: enum {
 	SUB,
 	MUL,
 	DIV,
+	IMP_MUL, // implicit multiplication
 	POW,
 	NEG,
 }

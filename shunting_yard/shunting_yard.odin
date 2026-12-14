@@ -123,10 +123,12 @@ get_operator_info :: proc(token: lexer.Token) -> Operator_Info {
 			return {2, .LEFT}
 		case .DIV:
 			return {2, .LEFT}
+		case .IMP_MUL:
+			return {3, .LEFT}
 		case .NEG:
-			return {3, .RIGHT}
-		case .POW:
 			return {4, .RIGHT}
+		case .POW:
+			return {5, .RIGHT}
 		}
 	}
 

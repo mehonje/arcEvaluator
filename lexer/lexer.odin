@@ -82,43 +82,44 @@ lex :: proc(expression_string: string) -> ([dynamic]Token, LexerError) {
 		_, next_is_function := next_token.(Function)
 		_, next_is_left_parenthesis := next_token.(Left_Parenthesis)
 
-		insert := false
+		insert_mul := false
+		insert_imp_mul := false
 
 		if is_number && next_is_variable {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_number && next_is_function {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_number && next_is_left_parenthesis {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_variable && next_is_number {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_variable && next_is_function {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_variable && next_is_left_parenthesis {
-			insert = true
-		}
-		if is_number && next_is_variable {
-			insert = true
+			insert_imp_mul = true
 		}
 		if is_right_parenthesis && next_is_number {
-			insert = true
+			insert_mul = true
 		}
 		if is_right_parenthesis && next_is_variable {
-			insert = true
+			insert_mul = true
 		}
 		if is_right_parenthesis && next_is_function {
-			insert = true
+			insert_mul = true
 		}
 		if is_right_parenthesis && next_is_left_parenthesis {
-			insert = true
+			insert_mul = true
 		}
 
-		if insert {
+		if insert_imp_mul {
+			idx += 1
+			inject_at(&tokens, idx, Operator.IMP_MUL)
+		} else if insert_mul {
 			idx += 1
 			inject_at(&tokens, idx, Operator.MUL)
 		}
