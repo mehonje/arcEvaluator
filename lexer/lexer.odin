@@ -1,8 +1,28 @@
 package lexer
 
+import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:unicode"
+
+functions :: []string {
+	"abs",
+	"max",
+	"min",
+	"floor",
+	"ceiling",
+	"sin",
+	"cos",
+	"tan",
+	"csc",
+	"sec",
+	"cot",
+	"asin",
+	"acos",
+	"atan",
+	"sqrt",
+	"root",
+}
 
 Lexer :: struct {
 	expression_string: string,
@@ -197,12 +217,7 @@ get_next_token :: proc(lexer: ^Lexer, previous_token: Token) -> (Token, LexerErr
 
 		function := false
 
-		for unicode.is_alpha(lexer.char) || lexer.char == '_' || lexer.char == '(' {
-			if lexer.char == '(' {
-				function = true
-				break
-			}
-
+		for unicode.is_alpha(lexer.char) || lexer.char == '_' {
 			strings.write_rune(lexer.string_builder, lexer.char)
 
 			advance(lexer)
@@ -210,7 +225,7 @@ get_next_token :: proc(lexer: ^Lexer, previous_token: Token) -> (Token, LexerErr
 
 		name := strings.clone(strings.to_string(lexer.string_builder^))
 
-		if function {
+		if slice.contains(functions, name) {
 			return Function{name = name}, nil
 		}
 
